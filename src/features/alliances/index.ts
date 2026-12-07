@@ -1,0 +1,1 @@
+export { AllianceGuildsTable } from './AllianceGuildsTable'

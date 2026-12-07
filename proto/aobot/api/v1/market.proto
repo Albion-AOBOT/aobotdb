@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package grpc.aobot.api.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum MarketSide {
+  MARKET_SIDE_UNSPECIFIED = 0;
+  MARKET_SIDE_SELL = 1;
+  MARKET_SIDE_BUY = 2;
+}
+
+enum MarketRange {
+  MARKET_RANGE_UNSPECIFIED = 0;
+  MARKET_RANGE_ONE_MONTH = 1;
+  MARKET_RANGE_SIX_MONTHS = 2;
+}
+
+message GetGoldRequest {
+  optional uint32 count = 1;
+  optional string date = 2;
+  optional string end_date = 3;
+}
+
+message GoldPoint {
+  google.protobuf.Timestamp timestamp = 1;
+  int64 price = 2;
+}
+
+message GetGoldResponse {
+  repeated GoldPoint points = 1;
+}
+
+message ListMarketOrdersRequest {
+  repeated string items = 1;
+  repeated string locations = 2;
+  repeated int32 qualities = 3;
+  MarketSide side = 4;
+  MarketRange range = 5;
+  optional uint32 limit = 6;
+  optional string language = 7;
+}
+
+message MarketOrder {
+  string region = 1;
+  string external_order_id = 2;
+  string item_id = 3;
+  optional string city = 4;
+  optional string city_name = 5;
+  int32 quality = 6;
+  int32 enchant = 7;
+  MarketSide side = 8;
+  int64 price = 9;
+  int64 amount = 10;
+  google.protobuf.Timestamp observed_at = 11;
+  optional string item_name = 12;
+}
+
+message ListMarketOrdersResponse {
+  repeated MarketOrder orders = 1;
+}
+
+message ListMarketSellAveragesRequest {
+  repeated string items = 1;
+  repeated string locations = 2;
+  repeated int32 qualities = 3;
+  optional string language = 4;
+  optional uint32 limit = 5;
+}
+
+message MarketSellAverage {
+  string region = 1;
+  string item_id = 2;
+  optional string city = 3;
+  optional string city_name = 4;
+  int32 quality = 5;
+  int32 enchant = 6;
+  optional int64 avg_price = 7;
+  int64 amount_sum = 8;
+  int64 sample_count = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  optional string item_name = 11;
+}
+
+message ListMarketSellAveragesResponse {
+  repeated MarketSellAverage averages = 1;
+}
+
+message ListItemCatalogRequest {
+  optional string language = 1;
+}
+
+message CatalogItem {
+  string id = 1;
+  optional string name = 2;
+  string pinyin = 3;
+  string py_abbr = 4;
+  optional uint32 tier = 5;
+}
+
+message ListItemCatalogResponse {
+  repeated CatalogItem items = 1;
+  string revision = 2;
+}
+
+service MarketService {
+  rpc GetGold(GetGoldRequest) returns (GetGoldResponse);
+  rpc ListMarketOrders(ListMarketOrdersRequest) returns (ListMarketOrdersResponse);
+  rpc ListMarketSellAverages(ListMarketSellAveragesRequest) returns (ListMarketSellAveragesResponse);
+  rpc ListItemCatalog(ListItemCatalogRequest) returns (ListItemCatalogResponse);
+}

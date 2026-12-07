@@ -1,0 +1,433 @@
+syntax = "proto3";
+
+package grpc.aobot.api.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+message Player {
+  string uid = 1;
+  string name = 2;
+  optional string guild_uid = 3;
+  optional string guild_name = 4;
+  optional string alliance_uid = 5;
+  optional string alliance_name = 6;
+  optional string alliance_tag = 7;
+  int64 kill_fame = 8;
+  int64 death_fame = 9;
+  optional double fame_ratio = 10;
+  optional string avatar = 11;
+  optional string avatar_ring = 12;
+  google.protobuf.Timestamp profile_updated_at = 13;
+}
+
+message Guild {
+  string uid = 1;
+  string name = 2;
+  optional string alliance_uid = 3;
+  optional string alliance_name = 4;
+  optional string alliance_tag = 5;
+  optional string founder_uid = 6;
+  optional string founder_name = 7;
+  google.protobuf.Timestamp founded = 8;
+  optional int64 kill_fame = 9;
+  optional int64 death_fame = 10;
+  optional int64 member_count = 11;
+}
+
+message GuildMember {
+  string uid = 1;
+  string name = 2;
+  string guild_uid = 3;
+  string guild_name = 4;
+  optional string alliance_uid = 5;
+  optional string alliance_name = 6;
+  optional string alliance_tag = 7;
+  optional int64 kill_fame = 8;
+  optional int64 death_fame = 9;
+  optional double fame_ratio = 10;
+  optional string avatar = 11;
+  optional string avatar_ring = 12;
+  google.protobuf.Timestamp profile_updated_at = 13;
+}
+
+message AllianceGuild {
+  string uid = 1;
+  string name = 2;
+}
+
+message Alliance {
+  string uid = 1;
+  optional string name = 2;
+  optional string tag = 3;
+  optional int64 num_players = 4;
+  repeated AllianceGuild guilds = 5;
+}
+
+message SearchResponse {
+  repeated Player players = 1;
+  repeated Guild guilds = 2;
+  repeated Alliance alliances = 3;
+}
+
+message CurrentGuildMembership {
+  string guild_uid = 1;
+  string guild_name = 2;
+  optional string alliance_uid = 3;
+  optional string alliance_name = 4;
+  optional string alliance_tag = 5;
+  optional int64 member_count = 6;
+  google.protobuf.Timestamp joined_at = 7;
+  google.protobuf.Timestamp last_seen_at = 8;
+}
+
+message GuildMembershipRecord {
+  string guild_uid = 1;
+  optional string guild_name = 2;
+  optional int64 member_count = 3;
+  google.protobuf.Timestamp joined_at = 4;
+  google.protobuf.Timestamp left_at = 5;
+  int32 leave_reason = 6;
+  google.protobuf.Timestamp last_seen_at = 7;
+}
+
+message MembershipHistory {
+  Player player = 1;
+  CurrentGuildMembership current_guild = 2;
+  repeated GuildMembershipRecord history = 3;
+}
+
+message DeathParticipant {
+  string uid = 1;
+  string name = 2;
+  optional string guild_uid = 3;
+  optional string guild_name = 4;
+  optional string alliance_uid = 5;
+  optional string alliance_name = 6;
+  optional double average_item_power = 7;
+  optional int64 kill_fame = 8;
+  optional int64 death_fame = 9;
+  optional double fame_ratio = 10;
+  optional string avatar = 11;
+  optional string avatar_ring = 12;
+  google.protobuf.Struct equipment = 13;
+  google.protobuf.ListValue inventory = 14;
+  google.protobuf.Struct extra = 15;
+}
+
+message PlayerDeath {
+  int64 event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  optional int64 battle_id = 3;
+  int64 total_victim_kill_fame = 4;
+  optional string kill_area = 5;
+  optional int64 number_of_participants = 6;
+  optional int64 group_member_count = 7;
+  DeathParticipant killer = 8;
+  DeathParticipant victim = 9;
+}
+
+message PlayerKill {
+  int64 event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  optional int64 battle_id = 3;
+  int64 total_victim_kill_fame = 4;
+  optional string kill_area = 5;
+  optional int64 number_of_participants = 6;
+  optional int64 group_member_count = 7;
+  DeathParticipant killer = 8;
+  DeathParticipant victim = 9;
+}
+
+message CombatParticipant {
+  string uid = 1;
+  string name = 2;
+  optional string guild_uid = 3;
+  optional string guild_name = 4;
+  optional string alliance_uid = 5;
+  optional string alliance_name = 6;
+  optional string alliance_tag = 7;
+  optional string avatar = 8;
+  optional string avatar_ring = 9;
+  optional int64 kill_fame = 10;
+  optional int64 death_fame = 11;
+  optional int64 damage_done = 12;
+  optional int64 support_healing_done = 13;
+  google.protobuf.Struct equipment = 14;
+  google.protobuf.ListValue inventory = 15;
+  google.protobuf.Struct extra = 16;
+}
+
+message EventParticipant {
+  CombatParticipant participant = 1;
+  string role = 2;
+}
+
+message GameEvent {
+  int64 event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  string type = 3;
+  optional string location = 4;
+  optional int64 battle_id = 5;
+  int64 total_victim_kill_fame = 6;
+  CombatParticipant killer = 7;
+  CombatParticipant victim = 8;
+  repeated EventParticipant participants = 9;
+  repeated EventParticipant group_members = 10;
+  google.protobuf.Struct extra = 11;
+}
+
+message BattlePlayer {
+  string id = 1;
+  string name = 2;
+  string guild_id = 3;
+  string guild_name = 4;
+  string alliance_id = 5;
+  string alliance_name = 6;
+  int64 kills = 7;
+  int64 deaths = 8;
+  int64 kill_fame = 9;
+}
+
+message BattleGuild {
+  string id = 1;
+  string name = 2;
+  int64 kills = 3;
+  int64 deaths = 4;
+  int64 kill_fame = 5;
+  string alliance_id = 6;
+  string alliance_name = 7;
+}
+
+message BattleAlliance {
+  string id = 1;
+  string name = 2;
+  int64 kills = 3;
+  int64 deaths = 4;
+  int64 kill_fame = 5;
+}
+
+message Battle {
+  int64 id = 1;
+  google.protobuf.Timestamp start_time = 2;
+  google.protobuf.Timestamp end_time = 3;
+  string timeout = 4;
+  int64 total_kills = 5;
+  int64 total_fame = 6;
+  map<string, BattlePlayer> players = 7;
+  map<string, BattleGuild> guilds = 8;
+  map<string, BattleAlliance> alliances = 9;
+  google.protobuf.Struct extra = 10;
+}
+
+message QueueStatus {
+  string entity_type = 1;
+  int32 tier = 2;
+  int64 total = 3;
+  int64 due = 4;
+}
+
+message GameInfoStatus {
+  repeated QueueStatus queue = 1;
+}
+
+message WatchEntity {
+  string uid = 1;
+  optional int32 tier = 2;
+  optional int32 ttl_hours = 3;
+}
+
+message ActiveWatchlist {
+  repeated string guilds = 1;
+  repeated string alliances = 2;
+}
+
+/// `guilds`/`alliances`/`players` 是本次调用实际写入（Upsert/Sync）或删除（Unwatch）的行数。
+message WatchlistCounts {
+  uint64 guilds = 1;
+  uint64 alliances = 2;
+  uint64 players = 3;
+  /// 仅 `SyncWatchlist` 设置：本次降为 tier 3 的旧活跃行数。
+  optional uint64 downgraded = 4;
+}
+
+message SearchRequest {
+  string query = 1;
+}
+
+message GetPlayerRequest {
+  string uid = 1;
+}
+
+message ListPlayerDeathsRequest {
+  string uid = 1;
+  optional uint32 limit = 2;
+  optional string language = 3;
+}
+
+message ListPlayerDeathsResponse {
+  repeated PlayerDeath deaths = 1;
+}
+
+message ListPlayerKillsRequest {
+  string uid = 1;
+  optional uint32 limit = 2;
+  optional string language = 3;
+}
+
+message ListPlayerKillsResponse {
+  repeated PlayerKill kills = 1;
+}
+
+message GetPlayerMembershipHistoryRequest {
+  string uid = 1;
+}
+
+message GetGuildRequest {
+  string uid = 1;
+}
+
+message ListGuildMembersRequest {
+  string uid = 1;
+}
+
+message ListGuildMembersResponse {
+  repeated GuildMember members = 1;
+}
+
+message GetAllianceRequest {
+  string uid = 1;
+}
+
+message GetWatchlistRequest {}
+
+message GetGameInfoStatusRequest {}
+
+message ListEventsRequest {
+  reserved 2;
+  reserved "offset";
+  optional uint32 limit = 1;
+  optional string guild_id = 3;
+  // 只读本地热层，不回源、不写库。
+  optional int64 battle_id = 4;
+  optional string language = 5;
+  // 起始含、结束不含；带时间或游标时只查本地热层。
+  optional google.protobuf.Timestamp start_time = 6;
+  optional google.protobuf.Timestamp end_time = 7;
+  optional string cursor = 8;
+}
+
+message ListEventsResponse {
+  repeated GameEvent events = 1;
+  optional string next_cursor = 2;
+}
+
+message GetEventRequest {
+  int64 event_id = 1;
+  optional string language = 2;
+  // 指定时可裁剪到对应分区；不传时取最新一条。
+  optional google.protobuf.Timestamp occurred_at = 3;
+}
+
+message GetEventResponse {
+  GameEvent event = 1;
+}
+
+message ListBattlesRequest {
+  reserved 2;
+  reserved "offset";
+  optional uint32 limit = 1;
+  optional string guild_id = 3;
+  optional string alliance_id = 4;
+  optional string player_id = 5;
+  optional google.protobuf.Timestamp start_time = 6;
+  optional google.protobuf.Timestamp end_time = 7;
+  optional string cursor = 8;
+}
+
+message ListBattlesResponse {
+  repeated Battle battles = 1;
+  optional string next_cursor = 2;
+}
+
+message GetBattleRequest {
+  int64 battle_id = 1;
+}
+
+message GetBattleResponse {
+  Battle battle = 1;
+}
+
+message GetPlayerResponse {
+  Player player = 1;
+}
+
+message GetGuildResponse {
+  Guild guild = 1;
+}
+
+message GetAllianceResponse {
+  Alliance alliance = 1;
+}
+
+message GetPlayerMembershipHistoryResponse {
+  MembershipHistory membership = 1;
+}
+
+message GetWatchlistResponse {
+  ActiveWatchlist watchlist = 1;
+}
+
+message GetGameInfoStatusResponse {
+  GameInfoStatus status = 1;
+}
+
+message UpsertWatchlistRequest {
+  repeated WatchEntity guilds = 1;
+  repeated WatchEntity alliances = 2;
+  repeated WatchEntity players = 3;
+}
+
+message UpsertWatchlistResponse {
+  WatchlistCounts counts = 1;
+}
+
+message SyncWatchlistRequest {
+  repeated WatchEntity guilds = 1;
+  repeated WatchEntity alliances = 2;
+  repeated WatchEntity players = 3;
+}
+
+message SyncWatchlistResponse {
+  WatchlistCounts counts = 1;
+}
+
+message UnwatchWatchlistRequest {
+  repeated WatchEntity guilds = 1;
+  repeated WatchEntity alliances = 2;
+  repeated WatchEntity players = 3;
+}
+
+message UnwatchWatchlistResponse {
+  WatchlistCounts counts = 1;
+}
+
+service GameInfoService {
+  rpc Search(SearchRequest) returns (SearchResponse);
+  rpc GetPlayer(GetPlayerRequest) returns (GetPlayerResponse);
+  rpc ListPlayerDeaths(ListPlayerDeathsRequest) returns (ListPlayerDeathsResponse);
+  rpc ListPlayerKills(ListPlayerKillsRequest) returns (ListPlayerKillsResponse);
+  rpc GetPlayerMembershipHistory(GetPlayerMembershipHistoryRequest) returns (GetPlayerMembershipHistoryResponse);
+  rpc GetGuild(GetGuildRequest) returns (GetGuildResponse);
+  rpc ListGuildMembers(ListGuildMembersRequest) returns (ListGuildMembersResponse);
+  rpc GetAlliance(GetAllianceRequest) returns (GetAllianceResponse);
+  rpc GetWatchlist(GetWatchlistRequest) returns (GetWatchlistResponse);
+  rpc UpsertWatchlist(UpsertWatchlistRequest) returns (UpsertWatchlistResponse);
+  rpc SyncWatchlist(SyncWatchlistRequest) returns (SyncWatchlistResponse);
+  rpc UnwatchWatchlist(UnwatchWatchlistRequest) returns (UnwatchWatchlistResponse);
+  rpc GetGameInfoStatus(GetGameInfoStatusRequest) returns (GetGameInfoStatusResponse);
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  rpc GetEvent(GetEventRequest) returns (GetEventResponse);
+  rpc ListBattles(ListBattlesRequest) returns (ListBattlesResponse);
+  rpc GetBattle(GetBattleRequest) returns (GetBattleResponse);
+}

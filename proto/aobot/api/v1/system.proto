@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package grpc.aobot.api.v1;
+
+enum DependencyState {
+  DEPENDENCY_STATE_UNSPECIFIED = 0;
+  DEPENDENCY_STATE_OK = 1;
+  DEPENDENCY_STATE_ERROR = 2;
+}
+
+enum S3State {
+  S3_STATE_UNSPECIFIED = 0;
+  S3_STATE_CONFIGURED = 1;
+  S3_STATE_DISABLED = 2;
+}
+
+message GetLivenessRequest {}
+
+message GetLivenessResponse {
+  string service = 1;
+  bool database_configured = 2;
+  bool warehouse_configured = 3;
+}
+
+message GetReadinessRequest {}
+
+message GetReadinessResponse {
+  bool ready = 1;
+  bool postgres = 2;
+  bool warehouse = 3;
+  bool archive_cache = 4;
+}
+
+message GetSystemStatusRequest {}
+
+message GetSystemStatusResponse {
+  DependencyState postgres = 1;
+  DependencyState warehouse = 2;
+  DependencyState archive_cache = 3;
+  S3State s3 = 4;
+  string archive_dir = 5;
+  uint64 local_cache_max_bytes = 6;
+  uint64 local_disk_reserve_bytes = 7;
+  uint64 local_warm_max_bytes = 8;
+  int64 local_min_age_days = 9;
+  int64 s3_kills_retention_days = 10;
+  int64 s3_membership_retention_days = 11;
+  int64 s3_stats_retention_days = 12;
+  int64 s3_ia_after_days = 13;
+  uint64 archive_cache_entries = 14;
+  uint64 archive_cache_bytes = 15;
+}
+
+service HealthService {
+  rpc GetLiveness(GetLivenessRequest) returns (GetLivenessResponse);
+  rpc GetReadiness(GetReadinessRequest) returns (GetReadinessResponse);
+}
+
+service SystemService {
+  rpc GetSystemStatus(GetSystemStatusRequest) returns (GetSystemStatusResponse);
+}

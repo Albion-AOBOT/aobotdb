@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package grpc.aobot.api.v1;
+
+message GetItemImageRequest {
+  string item_id = 1;
+  optional uint32 quality = 2;
+  optional uint32 size = 3;
+}
+
+message GetItemImageResponse {
+  bytes content = 1;
+  string mime_type = 2;
+  string sha256 = 3;
+}
+
+service ImageService {
+  rpc GetItemImage(GetItemImageRequest) returns (GetItemImageResponse);
+}

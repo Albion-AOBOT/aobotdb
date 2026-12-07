@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package grpc.aobot.api.v1;
+
+message SearchMusicRequest {
+  string keyword = 1;
+  optional uint32 page = 2;
+  optional uint32 limit = 3;
+}
+
+message MusicSong {
+  string id = 1;
+  string source = 2;
+  string title = 3;
+  repeated string artist = 4;
+  optional string album = 5;
+  uint32 duration_secs = 6;
+  optional string cover_url = 7;
+  repeated string qualities = 8;
+}
+
+message SearchMusicResponse {
+  repeated MusicSong list = 1;
+  uint32 total = 2;
+  uint32 page = 3;
+  uint32 limit = 4;
+  uint32 all_page = 5;
+}
+
+message GetLyricRequest {
+  string songmid = 1;
+}
+
+message GetLyricResponse {
+  optional string lyric = 1;
+  optional string trans = 2;
+}
+
+service MusicService {
+  rpc SearchMusic(SearchMusicRequest) returns (SearchMusicResponse);
+  rpc GetLyric(GetLyricRequest) returns (GetLyricResponse);
+}

@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package grpc.aobot.api.v1;
+
+import "aobot/api/v1/gameinfo.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+message SubscribeRequest {
+  optional string language = 1;
+}
+
+message MemberRef {
+  string uid = 1;
+  string name = 2;
+}
+
+message GuildRef {
+  string uid = 1;
+  string name = 2;
+}
+
+message GuildMembersChanged {
+  string guild_uid = 1;
+  string guild_name = 2;
+  repeated MemberRef joined = 3;
+  repeated MemberRef left = 4;
+}
+
+message AllianceGuildsChanged {
+  string alliance_uid = 1;
+  string alliance_name = 2;
+  string alliance_tag = 3;
+  repeated GuildRef joined = 4;
+  repeated GuildRef left = 5;
+}
+
+message BattleUpdated {
+  Battle battle = 1;
+}
+
+message CombatMemberReport {
+  GameEvent event = 1;
+}
+
+message SyncPayload {
+  oneof kind {
+    GuildMembersChanged guild_members_changed = 1;
+    AllianceGuildsChanged alliance_guilds_changed = 2;
+    BattleUpdated battle_updated = 3;
+    CombatMemberReport combat_member_report = 4;
+    google.protobuf.Value unknown = 5;
+  }
+}
+
+message SyncEvent {
+  string event_id = 1;
+  string schema = 2;
+  int64 event_seq = 3;
+  string aggregate_key = 4;
+  int64 revision = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+  SyncPayload payload = 7;
+}
+
+message Heartbeat {
+  int64 server_seq = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message SubscribeResponse {
+  oneof frame {
+    SyncEvent event = 1;
+    Heartbeat heartbeat = 2;
+  }
+}
+
+service BroadcastService {
+  rpc Subscribe(SubscribeRequest) returns (stream SubscribeResponse);
+}

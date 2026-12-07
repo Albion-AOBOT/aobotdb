@@ -1,0 +1,1 @@
+export { KillFeed } from './KillFeed'

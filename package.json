@@ -1,0 +1,51 @@
+{
+  "name": "aobotdb",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js dev --port 3000",
+    "generate-routes": "bun --bun vite build",
+    "build": "bun --bun vite build",
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "typecheck": "tsc --noEmit",
+    "proto:gen": "bunx buf generate",
+    "check": "bun run typecheck"
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "@connectrpc/connect-node": "^2.3.0",
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@tanstack/react-query": "^5.108.6",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-table": "^9.3.1",
+    "nitro": "3.0.261103-rc",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.76.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "lightningcss"
+    ]
+  }
+}
